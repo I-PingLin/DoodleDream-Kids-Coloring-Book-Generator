@@ -1,0 +1,141 @@
+
+<div class="min-h-screen pb-20">
+  <!-- Hero Section -->
+  <header class="bg-teal-500 text-white py-12 px-6 text-center shadow-lg">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-5xl md:text-7xl font-kids mb-4 tracking-wide drop-shadow-md">DoodleDream</h1>
+      <p class="text-xl md:text-2xl font-light italic opacity-90">Create a personalized coloring book for your little explorer!</p>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto mt-10 px-6">
+    <!-- Configuration Form -->
+    <div class="bg-white rounded-3xl shadow-xl p-8 md:p-12 mb-10 border-b-8 border-teal-600">
+      <div class="grid md:grid-cols-2 gap-8 items-end">
+        <div>
+          <label class="block text-teal-800 font-kids text-2xl mb-2">The Hero's Name</label>
+          <input 
+            type="text" 
+            [(ngModel)]="childName"
+            placeholder="e.g. Leo, Mia, Buddy"
+            class="w-full bg-teal-50 border-2 border-teal-100 rounded-2xl px-6 py-4 text-xl focus:outline-none focus:border-teal-400 text-teal-900"
+          />
+        </div>
+        <div>
+          <label class="block text-teal-800 font-kids text-2xl mb-2">Adventure Theme</label>
+          <input 
+            type="text" 
+            [(ngModel)]="theme"
+            placeholder="e.g. Space Dinosaurs, Mermaid Garden"
+            class="w-full bg-teal-50 border-2 border-teal-100 rounded-2xl px-6 py-4 text-xl focus:outline-none focus:border-teal-400 text-teal-900"
+          />
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <span class="text-teal-800 font-kids text-xl">Quality:</span>
+          <div class="inline-flex rounded-xl overflow-hidden border-2 border-teal-100">
+            <button 
+              (click)="setSize('1K')" 
+              [class.bg-teal-500]="selectedSize() === '1K'"
+              [class.text-white]="selectedSize() === '1K'"
+              class="px-4 py-2 text-sm font-bold transition-colors">1K</button>
+            <button 
+              (click)="setSize('2K')" 
+              [class.bg-teal-500]="selectedSize() === '2K'"
+              [class.text-white]="selectedSize() === '2K'"
+              class="px-4 py-2 text-sm font-bold border-x-2 border-teal-100 transition-colors">2K</button>
+            <button 
+              (click)="setSize('4K')" 
+              [class.bg-teal-500]="selectedSize() === '4K'"
+              [class.text-white]="selectedSize() === '4K'"
+              class="px-4 py-2 text-sm font-bold transition-colors">4K</button>
+          </div>
+        </div>
+
+        <button 
+          (click)="startGeneration()"
+          [disabled]="isGenerating() || !theme() || !childName()"
+          class="bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 text-white font-kids text-3xl px-12 py-4 rounded-2xl shadow-lg transition-all transform hover:-translate-y-1 active:translate-y-0"
+        >
+          @if (isGenerating()) {
+            Creating Magic...
+          } @else {
+            Make My Book!
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Indicator -->
+    @if (progressMessage()) {
+      <div class="text-center mb-10">
+        <p class="text-2xl text-teal-800 font-kids animate-bounce">{{ progressMessage() }}</p>
+      </div>
+    }
+
+    <!-- Result Gallery -->
+    @if (generatedCover() || generatedPages().length > 0) {
+      <div class="space-y-12">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+          <h2 class="text-4xl font-kids text-teal-900 underline decoration-orange-400 decoration-4">Preview Your Book</h2>
+          @if (!isGenerating()) {
+            <button 
+              (click)="downloadPdf()"
+              class="bg-teal-600 hover:bg-teal-700 text-white font-kids text-2xl px-10 py-3 rounded-2xl shadow-xl flex items-center gap-2"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download PDF
+            </button>
+          }
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Cover -->
+          @if (generatedCover()) {
+            <div class="bg-white p-4 rounded-2xl shadow-lg border-t-4 border-orange-400">
+              <span class="text-xs font-bold text-orange-600 uppercase mb-2 block">Cover Page</span>
+              <img [src]="generatedCover()" class="w-full h-auto rounded-lg border border-gray-100" alt="Cover">
+              <p class="mt-3 font-kids text-xl text-center text-teal-900">{{ coverTitle() }}</p>
+            </div>
+          }
+
+          <!-- Pages -->
+          @for (page of generatedPages(); track $index) {
+            <div class="bg-white p-4 rounded-2xl shadow-lg border-t-4 border-teal-400">
+              <span class="text-xs font-bold text-teal-600 uppercase mb-2 block">Page {{ $index + 1 }}</span>
+              <img [src]="page" class="w-full h-auto rounded-lg border border-gray-100" [alt]="'Page ' + ($index + 1)">
+            </div>
+          }
+
+          @if (isGenerating() && generatedPages().length < 5) {
+            <div class="bg-teal-50 border-4 border-dashed border-teal-200 aspect-square rounded-2xl flex items-center justify-center">
+              <div class="text-center p-6">
+                <div class="w-12 h-12 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <p class="text-teal-400 font-kids">Drawing...</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    } @else if (!isGenerating()) {
+      <div class="text-center py-20 opacity-30">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-40 w-40 mx-auto text-teal-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <p class="text-2xl font-kids mt-4">Your masterpiece starts here!</p>
+      </div>
+    }
+  </main>
+
+  <!-- Chatbot Component -->
+  <app-chat-bot></app-chat-bot>
+  
+  <!-- Footer Decoration -->
+  <footer class="mt-20 py-10 text-center text-teal-900 opacity-60">
+    <p class="font-kids text-lg">&copy; 2025 DoodleDream - Made with AI Sparkles ✨</p>
+  </footer>
+</div>
